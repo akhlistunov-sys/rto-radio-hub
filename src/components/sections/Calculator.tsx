@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { exportCalculatorExcel } from "@/lib/export-utils";
+import { calculatorAirPrice, isPrimeSlot, pricePerSec as stationPricePerSec } from "@/lib/offer";
 
 // Import logos
 import logoRetro from "@/assets/radio-retro.png";
@@ -75,16 +76,10 @@ const Calculator = () => {
   const spotsPerDay = stationsCount * slotsCount;
   const totalSpots = spotsPerDay * days;
 
-  let pricePerSec = 1.5;
-  if (stationsCount >= 6) pricePerSec = 1.1;
-  else if (stationsCount >= 5) pricePerSec = 1.2;
-  else if (stationsCount >= 3) pricePerSec = 1.3;
-
-  const costPerSpot = duration * pricePerSec;
-  const baseAirCost = costPerSpot * totalSpots;
-  const isMaxCoverage = slotsCount >= 15;
-  const bonusDiscount = isMaxCoverage ? 0.05 : 0;
-  const finalPrice = Math.round(baseAirCost * (1 - bonusDiscount));
+  const pricePerSec = stationPricePerSec(stationsCount);
+  const { finalPrice, isMaxCoverage, premiumSlotsCount, primeSurcharge } = calculatorAirPrice(
+    stationsCount, selectedSlots.map(s => s.id), days, duration,
+  );
 
   const totalListeners = selectedStations.reduce((sum, s) => sum + s.dailyReach, 0);
   const totalCoveragePercent = selectedSlots.reduce((sum, s) => sum + s.coverage, 0) / 100;
@@ -128,6 +123,8 @@ const Calculator = () => {
       totalReach,
       costPerContact,
       isMaxCoverage,
+      premiumSlotsCount,
+      primeSurcharge,
     });
 
     toast.success("Excel файл скачан!");
@@ -152,6 +149,8 @@ const Calculator = () => {
             totalReach,
             costPerContact: costPerContact.toFixed(2),
             isMaxCoverage,
+            premiumSlotsCount,
+            primeSurcharge,
             bonusDiscount: isMaxCoverage ? "5%" : "0%",
           },
         },
@@ -270,12 +269,16 @@ const Calculator = () => {
                 {timeSlots.map(slot => (
                   <button key={slot.id} onClick={() => toggleSlot(slot.id)} className={cn("relative p-2 rounded-lg border transition-all duration-300 text-center group", slot.selected ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/40 bg-card")}>
                     <div className="text-xs font-medium text-foreground">{slot.time.split('-')[0]}</div>
+                    {isPrimeSlot(slot.id) && <div className="text-[9px] font-medium text-primary">Прайм +15%</div>}
                     <div className="text-[9px] text-muted-foreground truncate" title={slot.description}>{slot.description}</div>
                     <div className="text-[10px] text-primary font-medium mt-0.5">👥 {slot.coverage}%</div>
                     {slot.selected && <div className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
                   </button>
                 ))}
               </div>
+              <p className="text-[10px] text-muted-foreground mt-2">
+                Прайм-тайм: 07–10, 12–14, 16–19 — наценка 15% только на эти выходы. Все 15 слотов — без наценки и со скидкой 5%.
+              </p>
               <div className="flex flex-col sm:flex-row items-center justify-between gap-1 mt-2">
                 <p className="text-[10px] text-muted-foreground">
                   Выбрано: {slotsCount} из 15 слотов
@@ -302,6 +305,7 @@ const Calculator = () => {
                   <span className="text-xl md:text-2xl font-bold text-primary ml-1">₽</span>
                 </div>
                 {isMaxCoverage && <p className="text-xs text-green-600 mt-1">Включая скидку 5%</p>}
+                {primeSurcharge > 0 && <p className="text-xs text-muted-foreground mt-1">Включая наценку 15% на прайм-выходы</p>}
                 <p className="text-xs text-green-600 mt-1">🎁 Ролик бесплатно</p>
               </div>
 

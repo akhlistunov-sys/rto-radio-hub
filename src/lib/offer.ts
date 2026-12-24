@@ -37,6 +37,21 @@ export function pricePerSec(stationsCount: number) {
   return 1.5;
 }
 
+export const PRIME_TIME_SURCHARGE = 0.15;
+export const PRIME_SLOT_IDS = ["07", "08", "09", "12", "13", "16", "17", "18"];
+export const isPrimeSlot = (id: string) => PRIME_SLOT_IDS.includes(id);
+
+/** Only selected prime slots carry a surcharge; the full 15-slot package waives it. */
+export function calculatorAirPrice(stationsCount: number, slotIds: string[], days: number, duration: number) {
+  const uniqueIds = [...new Set(slotIds)];
+  const premiumSlotsCount = uniqueIds.filter(isPrimeSlot).length;
+  const isMaxCoverage = uniqueIds.length === 15;
+  const baseAirCost = stationsCount * uniqueIds.length * days * duration * pricePerSec(stationsCount);
+  const primeSurcharge = isMaxCoverage ? 0 : stationsCount * premiumSlotsCount * days * duration * pricePerSec(stationsCount) * PRIME_TIME_SURCHARGE;
+  const finalPrice = Math.round((baseAirCost + primeSurcharge) * (isMaxCoverage ? 0.95 : 1));
+  return { premiumSlotsCount, isMaxCoverage, baseAirCost, primeSurcharge, finalPrice };
+}
+
 /** Price list cost, same formula as the site calculator */
 export function listPrice(stationsCount: number, spotsPerDay: number, days: number, duration = DEFAULT_DURATION) {
   if (!stationsCount || !spotsPerDay || !days) return 0;

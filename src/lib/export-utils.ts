@@ -241,6 +241,8 @@ export function exportCalculatorExcel(params: {
   totalReach: number;
   costPerContact: number;
   isMaxCoverage: boolean;
+  premiumSlotsCount?: number;
+  primeSurcharge?: number;
 }): string {
   const wb = XLSX.utils.book_new();
   const planId = generatePlanId();
@@ -280,7 +282,11 @@ export function exportCalculatorExcel(params: {
   ];
 
   if (params.isMaxCoverage) {
+    data.push(["Наценка за прайм-тайм", "Отменена: выбраны все 15 слотов"]);
     data.push(["Скидка 5% за макс. охват", "Применена"]);
+  } else if ((params.primeSurcharge ?? 0) > 0) {
+    data.push(["Прайм-слотов в день на станции", params.premiumSlotsCount]);
+    data.push(["Наценка 15% на прайм-выходы (включена в итог)", Math.round(params.primeSurcharge! * 100) / 100]);
   }
 
   data.push(["Стоимость 1 контакта", `${params.costPerContact.toFixed(2)} ₽`]);
