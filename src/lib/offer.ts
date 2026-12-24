@@ -63,5 +63,7 @@ export interface OfferManager { id: string; name: string; phone: string; email?:
 export const MANAGERS: OfferManager[] = [
   { id: "galina", name: "Галина Александровна", phone: "8 (34535) 5-01-51", email: "yaradio@bk.ru" },
   { id: "nadezhda", name: "Надежда", phone: "+7 961-209-5444" },
+  { id: "ivan", name: "Иван", phone: "+7 906 825 98 65", email: "777evsikov777@mail.ru" },
+  { id: "alexey", name: "Алексей", phone: "+7 922 044 66 44", email: "a.khlistunov@gmail.com" },
 ];
 export const getManager = (id?: string | null) => MANAGERS.find((m) => m.id === id) ?? MANAGERS[0];
