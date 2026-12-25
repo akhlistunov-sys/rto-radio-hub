@@ -15,23 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          # Попробуйте более свежую LTS-версию
-          node-version: '20'
-          # Включите кэширование для ускорения
-          cache: 'npm'
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
 
       - name: Install dependencies
-        run: |
-          # Явно устанавливаем зависимости для продакшн-сборки
-          npm ci --legacy-peer-deps
+        run: bun install --frozen-lockfile
 
       - name: Build project
-        run: npm run build && cp dist/index.html dist/404.html
+        run: bun run build && cp dist/index.html dist/404.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

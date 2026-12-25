@@ -276,9 +276,6 @@ const Calculator = () => {
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
-                Прайм-тайм: 07–10, 12–14, 16–19 — наценка 15% только на эти выходы. Все 15 слотов — без наценки и со скидкой 5%.
-              </p>
               <div className="flex flex-col sm:flex-row items-center justify-between gap-1 mt-2">
                 <p className="text-[10px] text-muted-foreground">
                   Выбрано: {slotsCount} из 15 слотов
